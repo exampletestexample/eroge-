@@ -1,65 +1,30 @@
-# 星降る放課後 - Cloudflare Pages + GitHub版
+# 夜明け前の約束 — Cloudflare Workers Visual Novel
 
-Three.jsを使ったブラウザ向け3D恋愛シミュレーションです。
-**Python、Node.js、ビルド処理は不要**です。GitHubにアップロードし、Cloudflare Pagesから公開できます。
+HTML/CSS/JavaScriptだけで動くブラウザ向けビジュアルノベルのスターターです。会話送り、選択肢、好感度、2種類のエンディング、AUTO、LOG、ローカルセーブを実装しています。
 
-## 収録ファイル
+## GitHub → Cloudflare Workers
 
-- `index.html` — ゲーム画面
-- `style.css` — UI・レイアウト
-- `game.js` — Three.jsとゲーム処理
-- `_headers` — Cloudflare Pages用HTTPヘッダー
-- `.gitignore` — Git除外設定
+1. このZIPを展開し、内容をGitHubの新しいリポジトリのルートへアップロードします。
+2. Cloudflare Dashboard の **Workers & Pages** → **Create application** → **GitHub** を選択。
+3. GitHubを認証し、このリポジトリを選択します。
+4. Root directory は `/`、Build command は空欄、Deploy command は `npx wrangler deploy` にします。
+5. `Save and Deploy` を押します。
+6. 以後、GitHubの `main` ブランチへpushすると自動デプロイされます。
 
-## 公開手順（Python不要）
+`wrangler.toml` の `name` は `yoru-no-choice` です。Cloudflare側のWorker名も一致させてください。
 
-### 1. GitHubにリポジトリを作る
+## AIイラストの差し替え
 
-1. https://github.com/new を開く
-2. Repository name に `hoshizora-love-sim` と入力
-3. Public または Private を選択して **Create repository**
-4. このZIPをPC上で展開する
-5. GitHubのリポジトリ画面で **Add file → Upload files**
-6. 展開したフォルダの中身（`index.html`、`style.css`、`game.js`、`_headers`、`.gitignore`、`README.md`）をまとめてドラッグ＆ドロップ
-7. **Commit changes** を押す
+`public/assets/` に画像を追加し、`public/index.html` と `public/style.css` の背景・キャラクター表示を差し替えてください。推奨ファイル名:
+- `background-rooftop.webp` — 夜景背景
+- `rin.png` — 凛の立ち絵（透過PNG推奨）
 
-※ ZIPファイルそのものではなく、ZIPを展開した中身をアップロードしてください。`index.html` がリポジトリの一番上の階層にある状態にします。
+ゲーム本体は画像がなくても動作します。画像を使う場合は、権利・利用規約を確認したAI生成素材を使用してください。
 
-### 2. Cloudflare PagesとGitHubを接続
+## ローカル確認
 
-1. https://dash.cloudflare.com/ にログイン
-2. 左メニューの **Workers & Pages** を開く
-3. **Create application** → **Pages** → **Connect to Git**
-4. GitHubアカウントを接続し、`hoshizora-love-sim` リポジトリを選ぶ
-5. ビルド設定を次のようにする
+簡易HTTPサーバーで `public/` を配信して `index.html` を開いてください。Cloudflareへ直接デプロイする場合はWorkers BuildsのGit連携を使えます。
 
-| 設定 | 値 |
-|---|---|
-| Project name | `hoshizora-love-sim` |
-| Production branch | `main` |
-| Framework preset | `None` |
-| Build command | 空欄（設定しない） |
-| Build output directory | `/` |
+## API確認
 
-6. **Save and Deploy** を押す
-
-デプロイが完了すると、`https://プロジェクト名.pages.dev` のURLが発行されます。
-
-### 3. 更新方法
-
-ゲームを修正したら、GitHubリポジトリで該当ファイルをアップロードし直すか、ファイルを編集して **Commit changes** します。
-`main` ブランチへのコミットをCloudflare Pagesが検知し、自動で再デプロイします。
-
-## ゲーム操作
-
-- 会話：画面下部の選択肢をクリック
-- 着せ替え：右上のWARDROBEから衣装を選択
-- セーブ：右上の▣ボタン
-- セーブデータ：利用中のブラウザのlocalStorageに保存
-
-## 技術メモ
-
-- 静的サイトとして配信します。サーバーサイド処理はありません。
-- Three.jsはjsDelivr CDNから読み込みます。利用者のブラウザでインターネット接続が必要です。
-- Cloudflare Pagesのビルド工程は不要です。
-- キャラクターはThree.jsのプリミティブ形状による仮モデルです。GLB/GLTFモデルなどへ差し替えて拡張できます。
+デプロイ後、`https://<worker名>.<subdomain>.workers.dev/health` にアクセスすると `{ "ok": true, "app": "yoru-no-choice" }` が返ります。
